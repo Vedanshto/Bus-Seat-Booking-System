@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Book a bus seat</title>
+    <style>
+        :root { --ink: #14233c; --road: #e9edf2; --sign: #ffcc29; --green: #17694a; }
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: "Trebuchet MS", sans-serif;
+               background: var(--road); color: var(--ink); }
+        header { min-height: 100vh; display: flex; align-items: center;
+                 justify-content: center; padding: 20px; background: var(--ink); }
+        header > div { width: 100%; max-width: 360px; background: #fff;
+                       padding: 32px; border-radius: 14px;
+                       border-top: 10px solid var(--sign); }
+        main { max-width: 760px; margin: 0 auto; }
+        h1 { margin: 0 0 20px; font-size: 1.8rem; text-align: center; }
+        form { display: flex; flex-direction: column; gap: 14px; }
+        label { font-weight: bold; }
+        input, button { font: inherit; padding: 11px; border-radius: 6px;
+                        border: 2px solid var(--ink); }
+        input { display: block; width: 100%; margin-top: 4px; background: #fff; }
+        button { background: var(--ink); color: #fff;
+                 cursor: pointer; }
+        main { padding: 24px 20px; }
+        .bus { display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+               justify-content: space-between; background: #fff; padding: 16px;
+               margin-bottom: 12px; border-left: 8px solid var(--green); }
+        .bus a { background: var(--green); color: #fff; padding: 10px 16px;
+                 border-radius: 6px; text-decoration: none; }
+        #grid { display: grid; grid-template-columns: 1fr 1fr 24px 1fr 1fr;
+                gap: 8px; }
+        #grid button { padding: 8px 0; background: #fff; color: var(--ink); }
+        #grid button:nth-child(4n+3) { grid-column: 4; }
+        #grid button[aria-pressed="true"] { background: var(--green); color: #fff; }
+    </style>
+</head>
+<body>
+<header>
+    <div>
+        <h1>Where are you going?</h1>
+        <form id="trip">
+            <label>From <input name="source" placeholder="Dehradun" required></label>
+            <label>To <input name="destination" placeholder="Delhi" required></label>
+            <label>Travel date <input type="date" name="date" required></label>
+            <button type="submit">Select seat</button>
+        </form>
+
+        <div id="seats" hidden>
+            <p>Tap a seat</p>
+            <div id="grid"></div>
+            <p id="picked">No seat selected</p>
+        </div>
+    </div>
+</header>
+
+<main th:if="${buses != null}">
+    <h2>Buses</h2>
+    <p th:if="${buses != null and buses.isEmpty()}">No buses on this route. Try another one.</p>
+
+    <!-- The text inside the tags is sample data; Thymeleaf replaces it -->
+    <div class="bus" th:each="bus : ${buses}">
+        <div>
+            <strong><span th:text="${bus.source}">Dehradun</span> to
+                <span th:text="${bus.destination}">Delhi</span></strong>
+            <div>Leaves at <span th:text="${bus.departureTime}">07:30</span></div>
+        </div>
+        <strong>₹<span th:text="${bus.fare}">450</span></strong>
+        <a th:href="@{/buses/{id}/seats(id=${bus.id})}">Choose seat</a>
+    </div>
+</main>
+<script>
+    const picked = new Set();
+    const grid = document.getElementById("grid");
+    for (let n = 1; n <= 28; n++) {
+        const seat = document.createElement("button");
+        seat.type = "button";
+        seat.textContent = n;
+        seat.setAttribute("aria-pressed", "false");
+        seat.onclick = () => {
+            picked.has(n) ? picked.delete(n) : picked.add(n);
+            seat.setAttribute("aria-pressed", picked.has(n));
+            document.getElementById("picked").textContent =
+                picked.size ? "Selected: " + [...picked].join(", ") : "No seat selected";
+        };
+        grid.appendChild(seat);
+    }
+    document.getElementById("trip").onsubmit = (e) => {
+        e.preventDefault();
+        document.getElementById("seats").hidden = false;
+    };
+</script>
+</body>
+</html>
