@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Select Seats</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Segoe UI', sans-serif; background: #f4f5fa; color: #222; }
+    nav { background: #d84e55; color: white; padding: 16px 8%; font-size: 22px; font-weight: bold; }
+    header { background: linear-gradient(120deg, #d84e55, #ff8a5c); color: white;
+             text-align: center; padding: 28px 15px 60px; }
+    header h1 { margin: 0; text-transform: capitalize; }
+    .wrap { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center;
+            align-items: flex-start; margin-top: -35px; padding: 0 15px 30px; }
+    .box { background: white; border-radius: 18px; padding: 24px; width: 300px;
+           box-shadow: 0 8px 25px rgba(0,0,0,.1); }
+    .wheel { text-align: right; font-size: 30px; border-bottom: 2px dashed #ddd;
+             padding-bottom: 10px; margin-bottom: 18px; }
+    .seats { display: grid; grid-template-columns: 46px 46px 30px 46px 46px; gap: 10px; justify-content: center; }
+    .seat { height: 50px; background: white; border: 2px solid #1ea83c; border-bottom-width: 8px;
+            border-radius: 10px; cursor: pointer; font-weight: 600; color: #1ea83c; transition: .15s; }
+    .seat:nth-child(4n+3) { grid-column: 4; }
+    .seat:hover:enabled { transform: translateY(-3px); box-shadow: 0 5px 10px #1ea83c55; }
+    .seat.selected { background: #1ea83c; color: white; border-color: #137a29; }
+    .seat:disabled { background: #ddd; border-color: #bbb; color: #777; filter: blur(1.5px); cursor: not-allowed; }
+    .legend { display: flex; justify-content: space-between; font-size: 13px; }
+    .legend i { display: inline-block; width: 14px; height: 14px; border-radius: 4px;
+                border: 2px solid #1ea83c; vertical-align: middle; margin-right: 5px; }
+    .row { display: flex; justify-content: space-between; gap: 10px; margin: 16px 0; }
+    input, .go { width: 100%; padding: 13px; border-radius: 10px; font-size: 15px; }
+    input { border: 1px solid #ccc; }
+    .go { margin-top: 12px; background: #d84e55; color: white; border: 0; font-weight: bold; cursor: pointer; }
+    .go:disabled { background: #ccc; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+<nav>🚌 BusGo</nav>
+<header>
+  <h1 th:text="|${from} ➜ ${to}|"></h1>
+  <p>Pick up to 6 seats</p>
+</header>
+
+<div class="wrap">
+  <div class="box">
+    <div class="wheel">🛞</div>
+    <div class="seats" id="seats"></div>
+  </div>
+
+  <form class="box" th:action="@{/book}" method="post">
+    <input type="hidden" name="from" th:value="${from}">
+    <input type="hidden" name="to" th:value="${to}">
+    <div id="chosen"></div>
+    <div class="legend">
+      <span><i></i>Free</span>
+      <span><i style="background:#1ea83c"></i>Selected</span>
+      <span><i style="background:#ddd;border-color:#bbb"></i>Booked</span>
+    </div>
+    <hr>
+    <div class="row"><span>Seats</span><b id="list">None</b></div>
+    <div class="row"><span>Total fare</span><b id="total">₹0</b></div>
+    <input name="passengerName" placeholder="Passenger name" required>
+    <button class="go" id="confirm" disabled>Confirm Booking</button>
+  </form>
+</div>
+
+<script th:inline="javascript">
+  const fromServer = /*[[${bookedSeats}]]*/ null;
+  const booked = fromServer || [];
+  const FARE = 500, MAX = 6;
+  const get = id => document.getElementById(id);
+  let selected = [];   // seat numbers 1-40
+
+  const label = n => "ABCDEFGHIJ"[Math.floor((n - 1) / 4)] + ((n - 1) % 4 + 1);
+
+  for (let i = 1; i <= 40; i++) {
+    const seat = document.createElement("button");
+    seat.type = "button";
+    seat.className = "seat";
+    seat.textContent = label(i);
+    seat.disabled = booked.includes(i);
+    seat.onclick = () => {
+      if (selected.includes(i)) selected = selected.filter(n => n !== i);
+      else if (selected.length < MAX) selected.push(i);
+      seat.classList.toggle("selected", selected.includes(i));
+      get("list").textContent = selected.map(label).join(", ") || "None";
+      get("total").textContent = "₹" + selected.length * FARE;
+      get("confirm").disabled = selected.length === 0;
+      get("chosen").innerHTML = selected
+        .map(n => `<input type="hidden" name="seatNo" value="${n}">`).join("");
+    };
+    get("seats").appendChild(seat);
+  }
+</script>
+</body>
+</html>

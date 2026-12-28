@@ -20,10 +20,10 @@
 <div>
     <h1>Where are you going?</h1>
     <p th:if="${booking}" th:text="'Booked! ID: ' + ${booking.bookingId}"></p>
-    <form th:action="@{/seats}" method="get">
-        <input name="source" placeholder="From" required>
-        <input name="destination" placeholder="To" required>
-        <button type="submit">Select seat</button>
+    <form action="/search" method="get">
+        <input type="text" name="from">
+        <input type="text" name="to">
+        <button type="submit">Search Bus</button>
     </form>
 </div>
 </body>
