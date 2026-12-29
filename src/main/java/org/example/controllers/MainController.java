@@ -1,26 +1,50 @@
 package org.example.controllers;
 
 import ch.qos.logback.core.model.*;
+import org.example.entities.Bus;
+import org.example.service.BusService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.RequestBody;
+
+import java.util.List;
 
 
-@Controller
+@RestController
 public class MainController {
 
+    @Autowired
+    BusService busService;
+
     @GetMapping("/")
-    public String index() {
-        return "index";
+    public List<Bus> index() {
+        return busService.getBusList() ;
     }
 
-    @GetMapping("/search")
-    public String search(@RequestParam String from, @RequestParam String to,Model model) {
-        model.addAttribute("from", from);
-        model.addAttribute("to", to);
-        return "result";
+    @GetMapping("/Bus/{name}")
+    public Bus showBus(@PathVariable String name) {
+        return busService.GetBusByDriverName(name);
     }
+
+    @PostMapping("/Bus")
+    public void postBus(@RequestBody Bus obj)
+    {
+        busService.addBus(obj);
+    }
+    @PutMapping("/Bus")
+    public void UpdateBus(@RequestBody Bus obj)
+    {
+        busService.Update(obj);
+    }
+
+    @DeleteMapping("/Bus")
+    public void Del(@RequestBody Bus obj)
+    {
+        busService.deleteBus(obj.getBusId());
+    }
+
 
 
 }

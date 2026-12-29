@@ -8,21 +8,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 public  class Booking {
 
-    @Autowired
-    Bus bus;
 
     private String from;
     private String to;
     private String date;
     private int BusId;
 
-    public Bus getBus() {
-        return bus;
-    }
-
-    public void setBus(Bus bus) {
-        this.bus = bus;
-    }
 
     public Booking(String from, String to, String date, int busId) {
         this.from = from;
