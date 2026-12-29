@@ -1,65 +1,58 @@
 package org.example.service;
 
 import org.example.entities.Bus;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.example.repository.BusRepo;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 @Service
 public class BusService {
 
+    private final BusRepo busRepo;
 
-
-    List<Bus>busList = new ArrayList<>(List.of(new Bus(101,"raju") , new Bus(103,"sanju") ));
-
-    public List<Bus> getBusList()
-    {
-        return busList;
+    public Bus getBusByDriverName(String name) {
+        return busRepo.findFirstByBusDriverName(name)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Bus not found"));
     }
 
-    public  Bus GetBusByDriverName(String driverName)
-    {
-        for(Bus bus:busList )
-        {
-            if(Objects.equals(bus.getBusDriverName(), driverName))
-            {
-                return bus;
-            }
-        }
-        throw new RuntimeException();
+
+    public BusService(BusRepo busRepo) {
+        this.busRepo = busRepo;
     }
 
-    public void addBus(Bus bus)
-    {
-        busList.add(bus);
+    public List<Bus> getBusList() {
+        return busRepo.findAll();
+    }
+
+    public Bus getBusById(int busId) {
+        return busRepo.findById(busId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Bus not found"));
+    }
+
+    public void addBus(Bus bus) {
+        busRepo.save( new Bus(bus.getBusDriverName()));  // database assigns the ID
+    }
+
+    public void updateBus(Bus bus) {
+        getBusById(bus.getBusId());  // 404 if it doesn't exist
+        busRepo.save(bus);
+    }
+
+    public void deleteBus(int busId) {
+        busRepo.deleteById(busId);
+    }
+
+    public void Update(Bus obj) {
+        busRepo.save(obj);
     }
 
     @Override
     public String toString() {
         return "BusService{" +
-                "busList=" + busList +
+                "busRepo=" + busRepo +
                 '}';
-    }
-
-    public void Update(Bus obj) {
-        for(Bus bus:busList )
-        {
-            if (bus.getBusId() == obj.getBusId()) {
-                bus.setBusDriverName(obj.getBusDriverName());
-                return;
-            }
-        }
-        throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Bus not found");
-    }
-    public void deleteBus(int busId) {
-        boolean removed = busList.removeIf(bus -> bus.getBusId() == busId);
-        if (!removed) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Bus not found");
-        }
     }
 }

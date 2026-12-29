@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Passenger Not Found | BusGo</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #07111f;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 950px;
+            min-height: 520px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 30px;
+            padding: 65px;
+            border: 1px solid #26364c;
+            border-radius: 28px;
+            background: linear-gradient(135deg, #101f34, #0a1424);
+            box-shadow: 0 25px 80px rgba(0,0,0,0.4);
+            position: relative;
+        }
+
+        .content {
+            max-width: 460px;
+            z-index: 2;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 8px 15px;
+            background: #27334a;
+            color: #ffb454;
+            border-radius: 30px;
+            font-size: 12px;
+            letter-spacing: 2px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            font-size: clamp(42px, 6vw, 65px);
+            line-height: 1.05;
+            font-weight: 800;
+            margin-bottom: 20px;
+        }
+
+        h1 span {
+            color: #ffad42;
+        }
+
+        .description {
+            color: #aab8ca;
+            line-height: 1.8;
+            font-size: 16px;
+            margin-bottom: 30px;
+        }
+
+        .buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .btn {
+            padding: 13px 23px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .primary {
+            background: #ffad42;
+            color: #101827;
+        }
+
+        .primary:hover {
+            background: #ffc16d;
+            transform: translateY(-3px);
+        }
+
+        .secondary {
+            color: white;
+            border: 1px solid #526178;
+        }
+
+        .secondary:hover {
+            background: #24344b;
+        }
+
+        .visual {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .circle {
+            width: 240px;
+            height: 240px;
+            border: 2px dashed #52647c;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: rotate 25s linear infinite;
+        }
+
+        .bus {
+            font-size: 115px;
+            animation: bounce 2s ease-in-out infinite;
+            filter: drop-shadow(0 10px 20px rgba(255,173,66,0.25));
+        }
+
+        .number {
+            position: absolute;
+            top: 0;
+            right: 0;
+            font-size: 75px;
+            font-weight: 800;
+            color: rgba(255,255,255,0.07);
+        }
+
+        .lost {
+            position: absolute;
+            bottom: 15px;
+            background: #ffad42;
+            color: #111827;
+            padding: 9px 17px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 700;
+            transform: rotate(-5deg);
+        }
+
+        .footer {
+            color: #718096;
+            font-size: 12px;
+            margin-top: 35px;
+        }
+
+        @keyframes rotate {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-13px);
+            }
+        }
+
+        @media (max-width: 750px) {
+            .container {
+                flex-direction: column-reverse;
+                text-align: center;
+                padding: 35px 22px;
+            }
+
+            .visual {
+                width: 230px;
+                height: 230px;
+            }
+
+            .circle {
+                width: 190px;
+                height: 190px;
+            }
+
+            .bus {
+                font-size: 90px;
+            }
+
+            .buttons {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="content">
+
+        <div class="tag">⚠ WRONG DESTINATION</div>
+
+        <h1>
+            Oops!<br>
+            Passenger <span>Not Found.</span>
+        </h1>
+
+        <p class="description">
+            Looks like your account missed the bus!
+            We couldn't verify your login details.
+            Check your email and password, or create
+            a new account to start your journey.
+        </p>
+
+        <div class="buttons">
+
+            <a th:href="@{/login}" class="btn primary">
+                Try Again →
+            </a>
+
+            <a th:href="@{/}" class="btn secondary">
+                Register Now
+            </a>
+
+        </div>
+
+        <div class="footer">
+            BUSGO • EVERY JOURNEY STARTS SOMEWHERE
+        </div>
+
+    </div>
+
+    <div class="visual">
+
+        <div class="number">404</div>
+
+        <div class="circle">
+            <div class="bus">🚌</div>
+        </div>
+
+        <div class="lost">
+            WHERE AM I GOING?
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>
